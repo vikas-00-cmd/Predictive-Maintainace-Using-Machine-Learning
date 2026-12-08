@@ -1,6 +1,8 @@
 # AI-Driven Predictive Maintenance & Diagnostic System for Kirloskar 1.5 kW Motors
 
-An end-to-end industrial predictive maintenance and automated diagnostic system built specifically for the **Kirloskar 1.5 kW 3-Phase Induction Motor**. This repository combines physics-grounded telemetry generation, hierarchical machine learning models, automated PDF reporting, and a Generative AI maintenance advisor powered by Google Gemini.
+**Live Streamlit App:** [https://predictive-maintainace-using-machine-learning.streamlit.app/](https://predictive-maintainace-using-machine-learning.streamlit.app/)
+
+An end-to-end industrial predictive maintenance and automated diagnostic system built specifically for the **Kirloskar 1.5 kW 3-Phase Induction Motor**. This repository combines physics-grounded telemetry generation, hierarchical machine learning models, an interactive Streamlit dashboard, automated PDF reporting, and a multimodal Generative AI maintenance advisor powered by **Groq (`qwen/qwen3.8-27b`)**.
 
 ---
 
@@ -30,7 +32,7 @@ This system monitors three primary telemetry parameters—**Temperature**, **Vib
 * **Automated Report Generation**: Produces multi-page PDF diagnostic reports containing health state distributions, feature importance breakdowns, confusion matrices, and maintenance roadmaps.
 
 
-* **GenAI Maintenance Advisor**: Leverages the `google-genai` SDK (`gemini-2.0-flash`) to process live telemetry JSON data and optional thermal/physical motor images to generate immediate corrective actions and urgency ratings.
+* **GenAI Maintenance Advisor**: Leverages the `groq` SDK (`qwen/qwen3.8-27b` multimodal) to process live telemetry JSON data and optional thermal/physical motor images to generate immediate corrective actions and urgency ratings.
 
 
 
@@ -40,30 +42,17 @@ This system monitors three primary telemetry parameters—**Temperature**, **Vib
 
 | File Name | Category | Description |
 | --- | --- | --- |
-| **`dataset_generator_hierarchical.py`** | Data Generation | Synthesizes physical sensor telemetry based on Kirloskar specs and ISO 10816 standards.
-
- |
-| **`Datasheet.pdf`** | Technical Reference | Ground-truth engineering datasheet for the Kirloskar 1.5 kW 3-Phase motor.
-
- |
-| **`hierarchical_motor_fault_dataset.csv`** | Dataset | Synthesized historical sensor telemetry dataset with two-level labels.
-
- |
-| **`ML_model_hierarchical.py`** | Machine Learning | Training pipeline for feature extraction, model fitting, validation, and PDF report generation.
-
- |
-| **`motor_fault_model_hierarchical.pkl`** | Model Artifact | Serialized model package storing fitted Random Forest classifiers, encoders, and threshold metadata.
-
- |
-| **`Model_Training_Report_final.pdf`** | Diagnostic Report | Multi-page executive and engineering report produced after model evaluation.
-
- |
-| **`ml_model.json`** | Data Payload | Standardized JSON payload containing inference results for downstream AI advisor consumption.
-
- |
-| **`motor_advisor.py`** | GenAI Advisor | Generative AI advisor script using Gemini API for root-cause diagnosis and maintenance advice.
-
- |
+| **`streamlit_app.py`** | Web Dashboard | Interactive Streamlit app for single/stream/batch CSV prediction, Groq AI advisor, and dataset insights. |
+| **`predictor.py`** | Inference Module | Shared feature engineering and two-stage hierarchical prediction helpers. |
+| **`requirements.txt`** | Dependencies | Minimal runtime dependencies for local and Streamlit Community Cloud deployment. |
+| **`dataset_generator_hierarchical.py`** | Data Generation | Synthesizes physical sensor telemetry based on Kirloskar specs and ISO 10816 standards. |
+| **`Datasheet.pdf`** | Technical Reference | Ground-truth engineering datasheet for the Kirloskar 1.5 kW 3-Phase motor. |
+| **`hierarchical_motor_fault_dataset.csv`** | Dataset | Synthesized historical sensor telemetry dataset with two-level labels. |
+| **`ML_model_hierarchical.py`** | Machine Learning | Training pipeline for feature extraction, model fitting, validation, and PDF report generation. |
+| **`motor_fault_model_hierarchical.joblib`** | Model Artifact | Compressed model bundle (`scikit-learn 1.9.0`) storing fitted Random Forest classifiers, encoders, and threshold metadata. |
+| **`Model_Training_Report_final.pdf`** | Diagnostic Report | Multi-page executive and engineering report produced after model evaluation. |
+| **`ml_model.json`** | Data Payload | Standardized JSON payload containing inference results for downstream AI advisor consumption. |
+| **`motor_advisor.py`** | GenAI Advisor | Generative AI advisor script using Groq (`qwen/qwen3.8-27b`) for root-cause diagnosis and maintenance advice. |
 
 ---
 
@@ -99,25 +88,55 @@ The telemetry generation and ML model feature limits are directly derived from t
 
 ### 1. Prerequisites
 
-Ensure you have Python 3.9+ installed along with the required libraries:
+Ensure you have Python 3.10+ installed, then install the project dependencies:
 
 ```bash
-pip install pandas numpy scikit-learn matplotlib seaborn reportlab google-genai pillow
-
+pip install -r requirements.txt
 ```
 
-### 2. Set Up API Key (for GenAI Advisor)
+### 2. Set Up Groq API Key (for GenAI Advisor)
 
-Export your Gemini API key as an environment variable:
+Create `.streamlit/secrets.toml` (gitignored) from `.streamlit/secrets.toml.example` and add your **Groq API key**:
+
+```toml
+MY_API_KEY = "your_groq_api_key_here"
+```
+
+Alternatively, export `MY_API_KEY` as an environment variable (or enter it directly in the Streamlit sidebar):
 
 ```bash
 # On Linux/macOS
-export GEMINI_API_KEY="your_actual_api_key_here"
+export MY_API_KEY="your_groq_api_key_here"
 
 # On Windows (PowerShell)
-$env:GEMINI_API_KEY="your_actual_api_key_here"
-
+$env:MY_API_KEY="your_groq_api_key_here"
 ```
+
+---
+
+## 🌐 Running & Deploying with Streamlit
+
+### Run Locally
+
+```bash
+streamlit run streamlit_app.py
+```
+
+The app includes three tabs:
+1. **Predict & diagnose** — Single reading, multi-reading stream averaging, or batch CSV upload (`Motor_Temp_C`, `Vibration_mm_s`, `Current_A`).
+2. **AI maintenance advisor** — Sends the latest prediction JSON (and optional motor image) to Groq (`qwen/qwen3.8-27b`).
+3. **Dataset & model insights** — Visualizes condition/fault distributions and the ML pipeline architecture.
+
+### Deploy to Streamlit Community Cloud
+
+1. Push your repository to GitHub (ensure `streamlit_app.py`, `predictor.py`, `requirements.txt`, and `motor_fault_model_hierarchical.joblib` are committed).
+2. Go to [share.streamlit.io](https://share.streamlit.io/) and click **Create app**.
+3. Select the repository (`vikas-00-cmd/Predictive-Maintainace-Using-Machine-Learning`), branch `main`, and set **Main file path** to `streamlit_app.py`.
+4. Open **Advanced settings → Secrets** (or **App settings → Secrets** after deployment) and add:
+   ```toml
+   MY_API_KEY = "your_groq_api_key_here"
+   ```
+5. Click **Deploy**. Live deployment: [https://predictive-maintainace-using-machine-learning.streamlit.app/](https://predictive-maintainace-using-machine-learning.streamlit.app/)
 
 ---
 
@@ -185,7 +204,7 @@ python motor_advisor.py
                                     ▼
                    ┌──────────────────────────────────┐
                    │   JSON Payload & GenAI Advisor   │
-                   │ (Gemini 2.0 Maintenance Insights)│
+                   │  (Groq Qwen 3.8 27B Insights)    │
                    └──────────────────────────────────┘
 
 ```
