@@ -1,21 +1,13 @@
-"""
-Motor Maintenance Advisor - Google Gemini AI
-Reads ml_model.json + motor image, gives maintenance suggestions
-
-Setup:
-  1. Get free API key: https://aistudio.google.com/apikey
-  2. Install: pip install google-genai pillow
-  3. Edit API_KEY below, then run: python motor_advisor.py "image.jpg"
-"""
-
 from google import genai
 import json
 import sys
 import os
 from PIL import Image
+import streamlit as st
 
-API_KEY = "AQ.Ab8RN6KuiWoOPSh-rAYlFZSyPKX5dRxfpU6eRUq7Bi6ZY0KDLg"
-client = genai.Client(api_key=API_KEY)
+api_key = st.secrets["MY_API_KEY"]
+
+client = genai.Client(api_key=api_key)
 
 PROMPT = """You are a motor maintenance expert. Analyze the motor image and prediction data below.
 Provide:
