@@ -1,9 +1,9 @@
 {
-  "vibration_mm_s": 5.5,
-  "current_A": 6.5,
-  "temperature_C": 7.5,
+  "vibration_mm_s": 29.0,
+  "current_A": 19.75,
+  "temperature_C": 18.25,
   "motor_condition": "Fault",
-  "condition_confidence": 0.6792,
+  "condition_confidence": 1.0,
   "fault_type": "Misalignment",
-  "fault_confidence": 0.5447
+  "fault_confidence": 0.5088
 }
